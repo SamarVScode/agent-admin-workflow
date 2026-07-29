@@ -14,8 +14,8 @@ export function useLeaveManagement() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   useEffect(() => {
-    if (token) fetchData();
-  }, [token]);
+    fetchData();
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -49,25 +49,23 @@ export function useLeaveManagement() {
   };
 
   const fetchData = useCallback(async () => {
-    if (!token) return;
     setLoading(true);
     try {
+      const headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        ...(token ? { "Authorization": `Bearer ${token}` } : {})
+      };
+
       // Fetch Leaves
       const leavesRes = await fetch(`${SUPABASE_URL}/rest/v1/leave_requests?select=*&order=start_date.desc`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${token}`
-        }
+        headers
       });
       const leavesData = await leavesRes.json();
       setLeaves(Array.isArray(leavesData) ? leavesData : []);
 
       // Fetch Agents
       const agentsRes = await fetch(`${SUPABASE_URL}/rest/v1/agents?select=name&order=name.asc`, {
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${token}`
-        }
+        headers
       });
       const agentsData = await agentsRes.json();
       setAgents(Array.isArray(agentsData) ? agentsData : []);
