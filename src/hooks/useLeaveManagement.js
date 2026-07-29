@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '../config';
 
 export function useLeaveManagement() {
@@ -48,7 +48,8 @@ export function useLeaveManagement() {
     setLeaves([]);
   };
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    if (!token) return;
     setLoading(true);
     try {
       // Fetch Leaves
@@ -75,7 +76,7 @@ export function useLeaveManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   const updateLeaveStatus = async (id, status, callback, newReason = null) => {
     try {
